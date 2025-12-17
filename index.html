@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DailyProgress | Secure Daily Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Security PIN Screen -->
+    <div class="security-screen active" id="security-screen">
+        <div class="security-container">
+            <div class="security-header">
+                <i class="fas fa-lock"></i>
+                <h2>DailyProgress</h2>
+                <p>Secure Your Daily Progress</p>
+            </div>
+            
+            <div class="pin-container" id="setup-pin-container">
+                <h3>Set Up Your PIN</h3>
+                <p>Create a 4-digit PIN to secure your data</p>
+                <div class="pin-display">
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                </div>
+                <div class="pin-input" id="setup-pin-input"></div>
+                <div class="pin-keypad">
+                    <button class="pin-key">1</button>
+                    <button class="pin-key">2</button>
+                    <button class="pin-key">3</button>
+                    <button class="pin-key">4</button>
+                    <button class="pin-key">5</button>
+                    <button class="pin-key">6</button>
+                    <button class="pin-key">7</button>
+                    <button class="pin-key">8</button>
+                    <button class="pin-key">9</button>
+                    <button class="pin-key clear"><i class="fas fa-undo"></i></button>
+                    <button class="pin-key">0</button>
+                    <button class="pin-key delete"><i class="fas fa-backspace"></i></button>
+                </div>
+                <button class="btn-secondary" id="skip-pin">Skip PIN (Not Recommended)</button>
+            </div>
+            
+            <div class="pin-container" id="enter-pin-container" style="display: none;">
+                <h3>Enter Your PIN</h3>
+                <p>Enter your 4-digit PIN to continue</p>
+                <div class="pin-display">
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                </div>
+                <div class="pin-input" id="enter-pin-input"></div>
+                <div class="pin-keypad">
+                    <button class="pin-key">1</button>
+                    <button class="pin-key">2</button>
+                    <button class="pin-key">3</button>
+                    <button class="pin-key">4</button>
+                    <button class="pin-key">5</button>
+                    <button class="pin-key">6</button>
+                    <button class="pin-key">7</button>
+                    <button class="pin-key">8</button>
+                    <button class="pin-key">9</button>
+                    <button class="pin-key clear"><i class="fas fa-undo"></i></button>
+                    <button class="pin-key">0</button>
+                    <button class="pin-key delete"><i class="fas fa-backspace"></i></button>
+                </div>
+                <p class="error-message" id="pin-error"></p>
+                <button class="btn-text" id="reset-pin">Forgot PIN? Reset App</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App (Initially Hidden) -->
+    <div class="container" id="main-app" style="display: none;">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h2>DailyProgress</h2>
+            </div>
+            
+            <ul class="nav-links">
+                <li class="active" data-tab="calendar">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Calendar</span>
+                </li>
+                <li data-tab="today">
+                    <i class="fas fa-home"></i>
+                    <span>Today</span>
+                    <span class="badge today-badge">Today</span>
+                </li>
+                <li data-tab="todo">
+                    <i class="fas fa-list-check"></i>
+                    <span>To-Do List</span>
+                </li>
+                <li data-tab="habits">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Habits</span>
+                </li>
+                <li data-tab="analytics">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Analytics</span>
+                </li>
+                <li data-tab="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </li>
+            </ul>
+            
+            <div class="user-profile">
+                <div class="avatar">
+                    <img src="https://ui-avatars.com/api/?name=User&background=2563EB&color=fff" alt="User">
+                </div>
+                <div class="user-info">
+                    <h4 id="username">User</h4>
+                    <p id="user-streak">Day 1 Streak</p>
+                </div>
+                <button class="btn-icon lock-app" id="lock-app">
+                    <i class="fas fa-lock"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1 id="greeting">Good Morning!</h1>
+                    <p id="current-date">Monday, December 15, 2024</p>
+                </div>
+                
+                <div class="header-right">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search entries..." id="search-input">
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn voice-btn" id="voice-btn">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <button class="btn add-btn" id="quick-add">
+                            <i class="fas fa-plus"></i> Add Entry
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Calendar Tab Content -->
+            <div class="tab-content active" id="calendar">
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button class="btn-icon prev-month">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <h2 id="current-month">December 2024</h2>
+                        <button class="btn-icon next-month">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <button class="btn-primary" id="today-btn">Today</button>
+                    </div>
+                    
+                    <div class="calendar-weekdays">
+                        <div>Sun</div>
+                        <div>Mon</div>
+                        <div>Tue</div>
+                        <div>Wed</div>
+                        <div>Thu</div>
+                        <div>Fri</div>
+                        <div>Sat</div>
+                    </div>
+                    
+                    <div class="calendar-days" id="calendar-days">
+                        <!-- Calendar days will be generated by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="day-details-container" id="day-details">
+                    <div class="day-details-header">
+                        <h3 id="selected-day">Select a Day</h3>
+                        <p id="selected-date">Click on any date in calendar</p>
+                    </div>
+                    
+                    <div class="day-stats" id="day-stats">
+                        <div class="empty-state">
+                            <i class="fas fa-calendar-day"></i>
+                            <h4>No Day Selected</h4>
+                            <p>Click on a date in the calendar to view or add entries for that day</p>
+                        </div>
+                    </div>
+                    
+                    <div class="day-entries" id="day-entries">
+                        <div class="empty-state">
+                            <i class="fas fa-clipboard-list"></i>
+                            <h4>No Entries Yet</h4>
+                            <p>Add your first entry for this day using the "Add Entry" button</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today Tab Content -->
+            <div class="tab-content" id="today">
+                <div class="today-container">
+                    <div class="today-header">
+                        <h2><i class="fas fa-sun"></i> Today's Progress</h2>
+                        <div class="today-date" id="today-full-date">December 15, 2024</div>
+                    </div>
+                    
+                    <div class="stats-overview">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #E0F2FE;">
+                                <i class="fas fa-tint" style="color: #0369A1;"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Water Intake</h3>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%;" id="water-progress"></div>
+                                </div>
+                                <p class="stat-value" id="water-value">0/8 glasses</p>
+                            </div>
+                            <button class="btn-icon add-stat" data-type="water">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #F0FDF4;">
+                                <i class="fas fa-walking" style="color: #166534;"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Steps</h3>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%;" id="steps-progress"></div>
+                                </div>
+                                <p class="stat-value" id="steps-value">0/10,000 steps</p>
+                            </div>
+                            <button class="btn-icon add-stat" data-type="steps">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #FEF3C7;">
+                                <i class="fas fa-dumbbell" style="color: #92400E;"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Exercise</h3>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%;" id="exercise-progress"></div>
+                                </div>
+                                <p class="stat-value" id="exercise-value">0/45 minutes</p>
+                            </div>
+                            <button class="btn-icon add-stat" data-type="exercise">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #FCE7F3;">
+                                <i class="fas fa-apple-alt" style="color: #9D174D;"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Calories</h3>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%;" id="calories-progress"></div>
+                                </div>
+                                <p class="stat-value" id="calories-value">0/2,000 kcal</p>
+                            </div>
+                            <button class="btn-icon add-stat" data-type="calories">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="today-entries" id="today-entries">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-list"></i> Today's Entries</h3>
+                                <button class="btn-text" id="view-all-today">View All</button>
+                            </div>
+                            <div class="entries-list" id="today-entries-list">
+                                <div class="empty-state">
+                                    <i class="fas fa-pencil-alt"></i>
+                                    <h4>No Entries Today</h4>
+                                    <p>Start tracking your day by adding your first entry</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-actions-today">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-bolt"></i> Quick Log</h3>
+                            </div>
+                            <div class="quick-log-buttons">
+                                <button class="quick-log-btn" data-type="water">
+                                    <div class="quick-log-icon">
+                                        <i class="fas fa-tint"></i>
+                                    </div>
+                                    <span>Water</span>
+                                </button>
+                                <button class="quick-log-btn" data-type="exercise">
+                                    <div class="quick-log-icon">
+                                        <i class="fas fa-running"></i>
+                                    </div>
+                                    <span>Exercise</span>
+                                </button>
+                                <button class="quick-log-btn" data-type="food">
+                                    <div class="quick-log-icon">
+                                        <i class="fas fa-utensils"></i>
+                                    </div>
+                                    <span>Food</span>
+                                </button>
+                                <button class="quick-log-btn" data-type="todo">
+                                    <div class="quick-log-icon">
+                                        <i class="fas fa-tasks"></i>
+                                    </div>
+                                    <span>Todo</span>
+                                </button>
+                                <button class="quick-log-btn" data-type="mood">
+                                    <div class="quick-log-icon">
+                                        <i class="fas fa-smile"></i>
+                                    </div>
+                                    <span>Mood</span>
+                                </button>
+                                <button class="quick-log-btn" data-type="note">
+                                    <div class="quick-log-icon">
+                                        <i class="fas fa-sticky-note"></i>
+                                    </div>
+                                    <span>Note</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- To-Do List Tab Content -->
+            <div class="tab-content" id="todo">
+                <div class="todo-container">
+                    <div class="todo-header">
+                        <h2><i class="fas fa-list-check"></i> My Daily Planner</h2>
+                        <div class="todo-date" id="todo-date">Today's Tasks</div>
+                    </div>
+                    
+                    <div class="todo-sections">
+                        <!-- Goals Section -->
+                        <div class="todo-section goals">
+                            <div class="section-header">
+                                <h3>GOALS</h3>
+                                <button class="btn-icon add-section-item" data-section="goals">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="section-content" id="goals-list">
+                                <!-- Goals items will be added here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Answers Section -->
+                        <div class="todo-section answers">
+                            <div class="section-header">
+                                <h3>ANSWERS</h3>
+                                <button class="btn-icon add-section-item" data-section="answers">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="section-content" id="answers-list">
+                                <!-- Answers items will be added here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Attention Section -->
+                        <div class="todo-section attention">
+                            <div class="section-header">
+                                <h3>ATTENTION</h3>
+                                <button class="btn-icon add-section-item" data-section="attention">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="section-content" id="attention-list">
+                                <!-- Attention items will be added here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Experience Section -->
+                        <div class="todo-section experience">
+                            <div class="section-header">
+                                <h3>EXPERIENCE</h3>
+                                <button class="btn-icon add-section-item" data-section="experience">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="section-content" id="experience-list">
+                                <!-- Experience items will be added here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Topo Section -->
+                        <div class="todo-section topo">
+                            <div class="section-header">
+                                <h3>TOPO</h3>
+                                <button class="btn-icon add-section-item" data-section="topo">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="section-content" id="topo-list">
+                                <!-- Topo items will be added here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Supering List Section -->
+                        <div class="todo-section supering">
+                            <div class="section-header">
+                                <h3>SUPERING LIST</h3>
+                                <button class="btn-icon add-section-item" data-section="supering">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="section-content" id="supering-list">
+                                <!-- Supering items will be added here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Matter Section -->
+                        <div class="todo-section matter">
+                            <div class="section-header">
+                                <h3>MATTER</h3>
+                                <button class="btn-icon add-section-item" data-section="matter">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="section-content" id="matter-list">
+                                <!-- Matter items will be added here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Leaves Section -->
+                        <div class="todo-section leaves">
+                            <div class="section-header">
+                                <h3>LEAVES</h3>
+                                <button class="btn-icon add-section-item" data-section="leaves">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="section-content" id="leaves-list">
+                                <!-- Leaves items will be added here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Harder Section -->
+                        <div class="todo-section harder">
+                            <div class="section-header">
+                                <h3>HARDER</h3>
+                                <button class="btn-icon add-section-item" data-section="harder">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="section-content" id="harder-list">
+                                <!-- Harder items will be added here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Mixte Section -->
+                        <div class="todo-section mixte">
+                            <div class="section-header">
+                                <h3>MIXTE</h3>
+                                <button class="btn-icon add-section-item" data-section="mixte">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="section-content" id="mixte-list">
+                                <!-- Mixte items will be added here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="todo-actions">
+                        <button class="btn-primary" id="save-todo-template">Save Template</button>
+                        <button class="btn-secondary" id="load-template">Load Template</button>
+                        <button class="btn-secondary" id="clear-todo">Clear All</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Habits Tab Content -->
+            <div class="tab-content" id="habits">
+                <div class="habits-container">
+                    <div class="habits-header">
+                        <h2><i class="fas fa-check-circle"></i> Daily Habits</h2>
+                        <button class="btn-primary" id="add-habit-btn">
+                            <i class="fas fa-plus"></i> Add Habit
+                        </button>
+                    </div>
+                    
+                    <div class="habits-grid" id="habits-grid">
+                        <!-- Habits will be loaded here -->
+                    </div>
+                    
+                    <div class="habits-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #E0F2FE;">
+                                <i class="fas fa-fire" style="color: #F97316;"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Current Streak</h3>
+                                <p class="stat-value" id="current-streak-count">0 days</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #F0FDF4;">
+                                <i class="fas fa-calendar-check" style="color: #10B981;"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Habits Completed Today</h3>
+                                <p class="stat-value" id="habits-today">0/0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #FEF3C7;">
+                                <i class="fas fa-trophy" style="color: #F59E0B;"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Best Streak</h3>
+                                <p class="stat-value" id="best-streak-count">0 days</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab Content -->
+            <div class="tab-content" id="analytics">
+                <div class="analytics-container">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-line"></i> Progress Analytics</h3>
+                            <select id="analytics-period">
+                                <option value="week">Last 7 Days</option>
+                                <option value="month">Last 30 Days</option>
+                                <option value="year">Last 12 Months</option>
+                            </select>
+                        </div>
+                        <div class="analytics-content">
+                            <div class="chart-container">
+                                <canvas id="progress-chart"></canvas>
+                            </div>
+                            <div class="analytics-stats">
+                                <div class="analytics-stat">
+                                    <h4>Total Active Days</h4>
+                                    <p class="stat-number" id="active-days">0</p>
+                                </div>
+                                <div class="analytics-stat">
+                                    <h4>Current Streak</h4>
+                                    <p class="stat-number" id="current-streak">0 days</p>
+                                </div>
+                                <div class="analytics-stat">
+                                    <h4>Best Streak</h4>
+                                    <p class="stat-number" id="best-streak">0 days</p>
+                                </div>
+                                <div class="analytics-stat">
+                                    <h4>Consistency Rate</h4>
+                                    <p class="stat-number" id="consistency">0%</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab Content -->
+            <div class="tab-content" id="settings">
+                <div class="settings-container">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-cog"></i> Settings</h3>
+                        </div>
+                        <div class="settings-content">
+                            <!-- User Profile -->
+                            <div class="setting-section">
+                                <h4><i class="fas fa-user"></i> Profile</h4>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Username</h5>
+                                        <p>Change your display name</p>
+                                    </div>
+                                    <input type="text" id="username-input" value="User" class="setting-input">
+                                </div>
+                            </div>
+                            
+                            <!-- Security -->
+                            <div class="setting-section">
+                                <h4><i class="fas fa-lock"></i> Security</h4>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Change PIN</h5>
+                                        <p>Update your security PIN</p>
+                                    </div>
+                                    <button class="btn-text" id="change-pin-btn">Change</button>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Auto-lock</h5>
+                                        <p>Lock app after inactivity</p>
+                                    </div>
+                                    <select id="auto-lock" class="setting-select">
+                                        <option value="0">Immediately</option>
+                                        <option value="1">1 minute</option>
+                                        <option value="5">5 minutes</option>
+                                        <option value="10">10 minutes</option>
+                                        <option value="30">30 minutes</option>
+                                        <option value="never">Never</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Daily Goals -->
+                            <div class="setting-section">
+                                <h4><i class="fas fa-bullseye"></i> Daily Goals</h4>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Water Intake</h5>
+                                        <p>Glasses per day</p>
+                                    </div>
+                                    <input type="number" id="water-goal" value="8" min="1" max="20" class="setting-input">
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Steps Goal</h5>
+                                        <p>Steps per day</p>
+                                    </div>
+                                    <input type="number" id="steps-goal" value="10000" min="1000" max="50000" class="setting-input">
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Exercise Goal</h5>
+                                        <p>Minutes per day</p>
+                                    </div>
+                                    <input type="number" id="exercise-goal" value="45" min="5" max="300" class="setting-input">
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Calories Goal</h5>
+                                        <p>Calories per day</p>
+                                    </div>
+                                    <input type="number" id="calories-goal" value="2000" min="500" max="5000" class="setting-input">
+                                </div>
+                                <button class="btn-secondary" id="save-goals">Save Goals</button>
+                            </div>
+                            
+                            <!-- Notifications -->
+                            <div class="setting-section">
+                                <h4><i class="fas fa-bell"></i> Notifications</h4>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Reminders</h5>
+                                        <p>Daily reminders to log activities</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="notifications-toggle" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Reminder Frequency</h5>
+                                        <p>How often to remind</p>
+                                    </div>
+                                    <select id="reminder-frequency" class="setting-select">
+                                        <option value="1">Every hour</option>
+                                        <option value="2">Every 2 hours</option>
+                                        <option value="3">Every 3 hours</option>
+                                        <option value="4">Every 4 hours</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Appearance -->
+                            <div class="setting-section">
+                                <h4><i class="fas fa-palette"></i> Appearance</h4>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Dark Mode</h5>
+                                        <p>Switch to dark theme</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="dark-mode-toggle">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Theme Color</h5>
+                                        <p>Primary color of the app</p>
+                                    </div>
+                                    <div class="color-picker">
+                                        <div class="color-option" data-color="#2563EB" style="background: #2563EB;"></div>
+                                        <div class="color-option" data-color="#0D9488" style="background: #0D9488;"></div>
+                                        <div class="color-option" data-color="#F97316" style="background: #F97316;"></div>
+                                        <div class="color-option" data-color="#8B5CF6" style="background: #8B5CF6;"></div>
+                                        <div class="color-option" data-color="#EC4899" style="background: #EC4899;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Data Management -->
+                            <div class="setting-section">
+                                <h4><i class="fas fa-database"></i> Data Management</h4>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Export Data</h5>
+                                        <p>Download your progress data as JSON</p>
+                                    </div>
+                                    <button class="btn-text" id="export-data">Export</button>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Import Data</h5>
+                                        <p>Import data from JSON file</p>
+                                    </div>
+                                    <input type="file" id="import-file" accept=".json" style="display: none;">
+                                    <button class="btn-text" id="import-data">Import</button>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Clear All Data</h5>
+                                        <p>Reset your progress tracker (Cannot be undone)</p>
+                                    </div>
+                                    <button class="btn-text danger" id="clear-data">Clear All Data</button>
+                                </div>
+                            </div>
+                            
+                            <!-- About -->
+                            <div class="setting-section">
+                                <h4><i class="fas fa-info-circle"></i> About</h4>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Version</h5>
+                                        <p>DailyProgress v2.0.0</p>
+                                    </div>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h5>Developer</h5>
+                                        <p>DailyProgress Team</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Entry Modal -->
+            <div class="modal" id="add-entry-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="modal-title">Add New Entry</h3>
+                        <button class="close-modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="entry-type-selector">
+                            <div class="entry-type active" data-type="water">
+                                <i class="fas fa-tint"></i>
+                                <span>Water</span>
+                            </div>
+                            <div class="entry-type" data-type="exercise">
+                                <i class="fas fa-running"></i>
+                                <span>Exercise</span>
+                            </div>
+                            <div class="entry-type" data-type="food">
+                                <i class="fas fa-utensils"></i>
+                                <span>Food</span>
+                            </div>
+                            <div class="entry-type" data-type="todo">
+                                <i class="fas fa-tasks"></i>
+                                <span>Todo</span>
+                            </div>
+                            <div class="entry-type" data-type="mood">
+                                <i class="fas fa-smile"></i>
+                                <span>Mood</span>
+                            </div>
+                            <div class="entry-type" data-type="note">
+                                <i class="fas fa-sticky-note"></i>
+                                <span>Note</span>
+                            </div>
+                        </div>
+                        
+                        <div class="entry-form" id="entry-form">
+                            <!-- Forms will be loaded here dynamically -->
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-secondary close-modal">Cancel</button>
+                        <button class="btn-primary" id="save-entry">Save Entry</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Habit Modal -->
+            <div class="modal" id="add-habit-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Add New Habit</h3>
+                        <button class="close-modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>Habit Name</label>
+                            <input type="text" id="habit-name" placeholder="e.g., Morning Meditation">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="habit-desc" placeholder="Describe your habit..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="habit-category">
+                                <option value="health">Health & Fitness</option>
+                                <option value="productivity">Productivity</option>
+                                <option value="mindfulness">Mindfulness</option>
+                                <option value="learning">Learning</option>
+                                <option value="routine">Daily Routine</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Icon</label>
+                            <div class="icon-selector">
+                                <div class="icon-option" data-icon="fa-tint"><i class="fas fa-tint"></i></div>
+                                <div class="icon-option" data-icon="fa-dumbbell"><i class="fas fa-dumbbell"></i></div>
+                                <div class="icon-option" data-icon="fa-book"><i class="fas fa-book"></i></div>
+                                <div class="icon-option" data-icon="fa-moon"><i class="fas fa-moon"></i></div>
+                                <div class="icon-option" data-icon="fa-apple-alt"><i class="fas fa-apple-alt"></i></div>
+                                <div class="icon-option" data-icon="fa-running"><i class="fas fa-running"></i></div>
+                                <div class="icon-option" data-icon="fa-medkit"><i class="fas fa-medkit"></i></div>
+                                <div class="icon-option" data-icon="fa-brain"><i class="fas fa-brain"></i></div>
+                            </div>
+                            <input type="hidden" id="habit-icon" value="fa-tint">
+                        </div>
+                        <div class="form-group">
+                            <label>Color</label>
+                            <div class="color-selector">
+                                <div class="color-option" data-color="#2563EB" style="background: #2563EB;"></div>
+                                <div class="color-option" data-color="#0D9488" style="background: #0D9488;"></div>
+                                <div class="color-option" data-color="#F97316" style="background: #F97316;"></div>
+                                <div class="color-option" data-color="#8B5CF6" style="background: #8B5CF6;"></div>
+                                <div class="color-option" data-color="#EC4899" style="background: #EC4899;"></div>
+                                <div class="color-option" data-color="#10B981" style="background: #10B981;"></div>
+                            </div>
+                            <input type="hidden" id="habit-color" value="#2563EB">
+                        </div>
+                        <div class="form-group">
+                            <label>Daily Target</label>
+                            <input type="number" id="habit-target" min="1" max="10" value="1" placeholder="Times per day">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-secondary close-modal">Cancel</button>
+                        <button class="btn-primary" id="save-habit">Save Habit</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Change PIN Modal -->
+            <div class="modal" id="change-pin-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Change PIN</h3>
+                        <button class="close-modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>Current PIN</label>
+                            <input type="password" id="current-pin" maxlength="4" placeholder="Enter current PIN">
+                        </div>
+                        <div class="form-group">
+                            <label>New PIN</label>
+                            <input type="password" id="new-pin" maxlength="4" placeholder="Enter new 4-digit PIN">
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm New PIN</label>
+                            <input type="password" id="confirm-new-pin" maxlength="4" placeholder="Confirm new PIN">
+                        </div>
+                        <p class="error-message" id="pin-change-error"></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-secondary close-modal">Cancel</button>
+                        <button class="btn-primary" id="confirm-pin-change">Change PIN</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voice Input Modal -->
+            <div class="modal" id="voice-modal">
+                <div class="modal-content voice-modal">
+                    <div class="modal-header">
+                        <h3>Voice Input</h3>
+                        <button class="close-modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="voice-visualizer">
+                            <div class="voice-circle">
+                                <i class="fas fa-microphone"></i>
+                            </div>
+                            <p class="voice-status">Click the microphone and speak...</p>
+                            <p class="voice-example">Try: "Drank 2 glasses of water" or "30 minutes of running"</p>
+                        </div>
+                        <div class="voice-result" id="voice-result">
+                            <!-- Voice result will appear here -->
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-secondary" id="cancel-voice">Cancel</button>
+                        <button class="btn-primary" id="start-voice">
+                            <i class="fas fa-microphone"></i> Start Recording
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day Stats Modal -->
+            <div class="modal" id="day-stats-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="stats-modal-title">Day Statistics</h3>
+                        <button class="close-modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="day-stats-modal" id="day-stats-modal-content">
+                            <!-- Day stats will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
